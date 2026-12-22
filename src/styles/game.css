@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+/* 所有自定义样式与变量严格限定在 .ssg-* / --ssg-* 命名空间内，不污染宿主项目 */
+.ssg-root {
+  --ssg-canvas: #f5f6fa;
+  --ssg-surface: #ffffff;
+  --ssg-surface-subtle: #f8f9fc;
+  --ssg-ink: #1d1d1f;
+  --ssg-ink-secondary: #5f6368;
+  --ssg-ink-muted: #7b8088;
+  --ssg-accent: #0071e3;
+  --ssg-accent-hover: #0077ed;
+  --ssg-line: rgba(15, 23, 42, 0.08);
+  --ssg-up: #d9264e;
+  --ssg-down: #04875e;
+  --ssg-radius-card: 22px;
+  --ssg-shadow-card: 0 2px 14px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --ssg-shadow-float: 0 16px 40px rgba(15, 23, 42, 0.14), 0 3px 10px rgba(15, 23, 42, 0.06);
+
+  font-family: "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  color: var(--ssg-ink);
+  background:
+    radial-gradient(ellipse 60% 45% at 10% 0%, rgba(191, 219, 254, 0.42), transparent 68%),
+    radial-gradient(ellipse 55% 40% at 92% 4%, rgba(167, 243, 208, 0.36), transparent 65%),
+    radial-gradient(ellipse 45% 45% at 50% 100%, rgba(254, 243, 199, 0.30), transparent 70%),
+    var(--ssg-canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #f5f6fa;
+  overflow-x: clip;
+}
+
+.ssg-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.ssg-card {
+  background-color: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--ssg-line);
+  border-radius: var(--ssg-radius-card);
+  box-shadow: var(--ssg-shadow-card);
+  backdrop-filter: saturate(150%) blur(10px);
+  -webkit-backdrop-filter: saturate(150%) blur(10px);
+}
+
+.ssg-banner {
+  background: linear-gradient(125deg, rgba(239, 246, 255, 0.92) 0%, rgba(255, 255, 255, 0.95) 50%, rgba(236, 253, 245, 0.92) 100%);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  border-radius: var(--ssg-radius-card);
+  box-shadow: var(--ssg-shadow-card);
+}
+
+.ssg-toast {
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 20px;
+  box-shadow: var(--ssg-shadow-float);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+}
+
+.ssg-up-text {
+  color: var(--ssg-up);
+}
+
+.ssg-down-text {
+  color: var(--ssg-down);
+}
+
+.ssg-btn {
+  transition:
+    transform 130ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ssg-btn:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+}
+
+.ssg-btn:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.ssg-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ssg-root :focus-visible {
+  outline: 2px solid var(--ssg-accent);
+  outline-offset: 2px;
+}
+
+.ssg-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.ssg-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ssg-root *,
+  .ssg-btn {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .ssg-btn:not(:disabled):hover,
+  .ssg-btn:not(:disabled):active {
+    transform: none !important;
+  }
+}
