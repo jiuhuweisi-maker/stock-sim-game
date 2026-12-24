@@ -1,33 +1,37 @@
 @import "tailwindcss";
 
-/* 所有自定义样式与变量严格限定在 .ssg-* / --ssg-* 命名空间内，不污染宿主项目 */
+/* 所有自定义样式与变量严格限定在 .ssg-* / --ssg-* 命名空间内，并与主站 Jiuhuweisi Lab 全局视觉完全对齐 */
 .ssg-root {
-  --ssg-canvas: #f5f6fa;
+  --ssg-canvas: #f7f7f4;
   --ssg-surface: #ffffff;
-  --ssg-surface-subtle: #f8f9fc;
-  --ssg-ink: #1d1d1f;
-  --ssg-ink-secondary: #5f6368;
-  --ssg-ink-muted: #7b8088;
-  --ssg-accent: #0071e3;
-  --ssg-accent-hover: #0077ed;
-  --ssg-line: rgba(15, 23, 42, 0.08);
+  --ssg-surface-subtle: #f5f5f2;
+  --ssg-ink: #1d1e26;
+  --ssg-ink-secondary: #585b68;
+  --ssg-ink-muted: #626572;
+  --ssg-accent: #0f766e;
+  --ssg-accent-blue: #0071e3;
+  --ssg-accent-hover: #0d9488;
+  --ssg-line: rgba(29, 30, 38, 0.08);
+  --ssg-line-strong: rgba(29, 30, 38, 0.14);
   --ssg-up: #d9264e;
   --ssg-down: #04875e;
   --ssg-radius-card: 22px;
-  --ssg-shadow-card: 0 2px 14px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
-  --ssg-shadow-float: 0 16px 40px rgba(15, 23, 42, 0.14), 0 3px 10px rgba(15, 23, 42, 0.06);
+  --ssg-shadow-card: 0 2px 10px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --ssg-shadow-float: 0 18px 46px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.06);
 
-  font-family: "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB",
-    "Microsoft YaHei", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+  font-family: "HarmonyOS Sans SC", "HarmonyOS Sans", "PingFang SC", "Microsoft YaHei",
+    "Noto Sans SC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
+  font-synthesis: none;
   color: var(--ssg-ink);
   background:
-    radial-gradient(ellipse 60% 45% at 10% 0%, rgba(191, 219, 254, 0.42), transparent 68%),
-    radial-gradient(ellipse 55% 40% at 92% 4%, rgba(167, 243, 208, 0.36), transparent 65%),
-    radial-gradient(ellipse 45% 45% at 50% 100%, rgba(254, 243, 199, 0.30), transparent 70%),
+    radial-gradient(ellipse 56% 40% at 8% 4%, rgba(167, 156, 255, 0.18), transparent 70%),
+    radial-gradient(ellipse 52% 38% at 94% 6%, rgba(45, 212, 191, 0.14), transparent 68%),
+    radial-gradient(ellipse 46% 36% at 58% 96%, rgba(110, 205, 225, 0.12), transparent 72%),
     var(--ssg-canvas);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   overflow-x: clip;
 }
 
@@ -35,8 +39,24 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background-color: #f5f6fa;
+  background-color: #f7f7f4;
+  color: #1d1e26;
   overflow-x: clip;
+}
+
+/* 嵌入主站 iframe 时使用干净透明/近白底，交由外层页面单一滚动条承接 */
+html[data-ssg-embedded="true"],
+html[data-ssg-embedded="true"] body {
+  background-color: #f7f7f4;
+  overflow-y: hidden;
+}
+
+html[data-ssg-embedded="true"] .ssg-root {
+  min-height: 0;
+  background:
+    radial-gradient(ellipse 56% 36% at 10% 0%, rgba(45, 212, 191, 0.10), transparent 70%),
+    radial-gradient(ellipse 48% 34% at 92% 4%, rgba(167, 156, 255, 0.10), transparent 70%),
+    #f7f7f4;
 }
 
 .ssg-num {
@@ -48,20 +68,25 @@ body {
   border: 1px solid var(--ssg-line);
   border-radius: var(--ssg-radius-card);
   box-shadow: var(--ssg-shadow-card);
-  backdrop-filter: saturate(150%) blur(10px);
-  -webkit-backdrop-filter: saturate(150%) blur(10px);
+  backdrop-filter: saturate(140%) blur(12px);
+  -webkit-backdrop-filter: saturate(140%) blur(12px);
 }
 
 .ssg-banner {
-  background: linear-gradient(125deg, rgba(239, 246, 255, 0.92) 0%, rgba(255, 255, 255, 0.95) 50%, rgba(236, 253, 245, 0.92) 100%);
-  border: 1px solid rgba(15, 23, 42, 0.07);
+  background: linear-gradient(
+    125deg,
+    rgba(240, 253, 250, 0.88) 0%,
+    rgba(255, 255, 255, 0.96) 52%,
+    rgba(245, 243, 255, 0.86) 100%
+  );
+  border: 1px solid var(--ssg-line);
   border-radius: var(--ssg-radius-card);
   box-shadow: var(--ssg-shadow-card);
 }
 
 .ssg-toast {
   background: rgba(255, 255, 255, 0.97);
-  border: 1px solid rgba(15, 23, 42, 0.1);
+  border: 1px solid rgba(29, 30, 38, 0.1);
   border-radius: 20px;
   box-shadow: var(--ssg-shadow-float);
   backdrop-filter: saturate(180%) blur(16px);
@@ -76,13 +101,14 @@ body {
   color: var(--ssg-down);
 }
 
+/* 与主站一致的 productive 档按钮手感（120ms ease-out，hover -1px，active 0.97） */
 .ssg-btn {
   transition:
-    transform 130ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease,
-    box-shadow 150ms ease;
+    transform 120ms ease-out,
+    background-color 140ms ease-out,
+    border-color 140ms ease-out,
+    color 140ms ease-out,
+    opacity 120ms ease-out;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -92,7 +118,7 @@ body {
 }
 
 .ssg-btn:not(:disabled):active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 .ssg-btn:disabled {
@@ -100,8 +126,9 @@ body {
   cursor: not-allowed;
 }
 
+/* 清晰可见的键盘焦点态（不加过渡动画） */
 .ssg-root :focus-visible {
-  outline: 2px solid var(--ssg-accent);
+  outline: 2px solid #0071e3;
   outline-offset: 2px;
 }
 
@@ -114,15 +141,47 @@ body {
   scrollbar-width: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ssg-root *,
-  .ssg-btn {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+/* 弹性滑杆降级样式 */
+.ssg-slider-thumb {
+  will-change: transform;
+}
+
+/* 输入框聚焦瞬间单次青蓝/青绿细边扫光（播完即淡出，失焦恢复安静） */
+@keyframes ssg-beam-sweep-anim {
+  0% {
+    opacity: 0;
+    background-position: -120% 0;
   }
-  .ssg-btn:not(:disabled):hover,
-  .ssg-btn:not(:disabled):active {
-    transform: none !important;
+  22% {
+    opacity: 0.95;
   }
+  80% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    background-position: 220% 0;
+  }
+}
+
+.ssg-beam-sweep {
+  padding: 2px;
+  background-image: linear-gradient(
+    110deg,
+    rgba(15, 118, 110, 0) 20%,
+    rgba(45, 212, 191, 0.88) 45%,
+    rgba(0, 113, 227, 0.92) 55%,
+    rgba(0, 113, 227, 0) 80%
+  );
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: ssg-beam-sweep-anim 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

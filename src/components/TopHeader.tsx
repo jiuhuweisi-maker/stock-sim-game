@@ -5,6 +5,7 @@ import {
   type GameMode,
   type SessionState,
 } from '../engine/types';
+import { SimSegmented } from './ui/SimSegmented';
 
 interface TopHeaderProps {
   session: SessionState;
@@ -66,35 +67,19 @@ export function TopHeader({
           </div>
         </div>
 
-        {/* 双模式切换 */}
-        <div
-          className="inline-flex rounded-full bg-black/[0.06] p-1"
+        {/* 双模式切换（弹簧滑动胶囊） */}
+        <SimSegmented<GameMode>
+          layoutId="ssg-header-mode"
+          ariaLabel="玩法模式切换"
           role="tablist"
-          aria-label="玩法模式切换"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={isHistorical}
-            onClick={() => onSwitchMode('historical')}
-            className={`ssg-btn min-h-[32px] cursor-pointer rounded-full px-3.5 text-[12px] font-semibold ${
-              isHistorical ? 'bg-white text-[#1d1d1f] shadow-xs' : 'text-[#5f6368] hover:text-[#1d1d1f]'
-            }`}
-          >
-            历史走势回放
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={!isHistorical}
-            onClick={() => onSwitchMode('infinite')}
-            className={`ssg-btn min-h-[32px] cursor-pointer rounded-full px-3.5 text-[12px] font-semibold ${
-              !isHistorical ? 'bg-white text-[#1d1d1f] shadow-xs' : 'text-[#5f6368] hover:text-[#1d1d1f]'
-            }`}
-          >
-            无限模拟
-          </button>
-        </div>
+          size="md"
+          value={isHistorical ? 'historical' : 'infinite'}
+          onChange={onSwitchMode}
+          options={[
+            { id: 'historical', label: '历史走势回放' },
+            { id: 'infinite', label: '无限模拟' },
+          ]}
+        />
 
         {/* 工具按钮 */}
         <div className="flex flex-wrap items-center gap-1.5">

@@ -12,6 +12,7 @@ import { CreateStockModal } from '../components/CreateStockModal';
 import { SessionSummaryModal } from '../components/SessionSummaryModal';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { StockChartPanel, type AutoPlaySpeed } from '../chart/StockChartPanel';
+import { SimSegmented } from '../components/ui/SimSegmented';
 import { CompatibleApiStockProvider } from '../data/compatibleApiProvider';
 import type { StockSearchMatch } from '../data/provider';
 import { buildSessionSummary, computeAccountSnapshot } from '../engine/account';
@@ -77,6 +78,83 @@ export function StockSimGame({
   isAutoPlayingRef.current = isAutoPlaying;
   const [narrowTab, setNarrowTab] = useState<NarrowTab>('chart');
   const [orderSignal, setOrderSignal] = useState<OrderPanelSignal | null>(null);
+  const [isInIframeState, setIsInIframeState] = useState(embedded);
+  const [embedViewport, setEmbedViewport] = useState<{
+    topOffset: number;
+    viewportHeight: number;
+  } | null>(null);
+  const [toastCollapsed, setToastCollapsed] = useState(false);
+  const contentMeasureRef = useRef<HTMLDivElement | null>(null);
+
+  // 嵌入主站 iframe 时：去掉内部多余滚动条，并用 ResizeObserver 节流上报真实高度实现无缝单滚动条
+  // 同时接收父窗口 ssg:viewport 消息，确保右上角突发新闻卡片跟随父页滚动
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    let isInIframe = embedded;
+    try {
+      isInIframe = embedded || window.self !== window.top;
+    } catch {
+      isInIframe = true;
+    }
+    setIsInIframeState(isInIframe);
+    if (!isInIframe) return;
+
+    document.documentElement.dataset.ssgEmbedded = 'true';
+
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin) return;
+      const data = e.data as {
+        type?: string;
+        topOffset?: number;
+        viewportHeight?: number;
+      } | null;
+      if (data?.type === 'ssg:viewport' && typeof data.topOffset === 'number') {
+        setEmbedViewport({
+          topOffset: Math.max(0, Math.round(data.topOffset)),
+          viewportHeight:
+            typeof data.viewportHeight === 'number' && data.viewportHeight > 200
+              ? Math.round(data.viewportHeight)
+              : 760,
+        });
+      }
+    };
+    window.addEventListener('message', onMessage);
+
+    let lastHeight = 0;
+    let raf = 0;
+    const reportHeight = () => {
+      raf = 0;
+      const el = contentMeasureRef.current;
+      if (!el) return;
+      const h = Math.ceil(el.getBoundingClientRect().height) + 8;
+      if (h > 300 && Math.abs(h - lastHeight) > 4) {
+        lastHeight = h;
+        window.parent.postMessage({ type: 'ssg:resize', height: h }, window.location.origin);
+      }
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(reportHeight);
+    };
+
+    const el = contentMeasureRef.current;
+    let ro: ResizeObserver | null = null;
+    if (el && typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(schedule);
+      ro.observe(el);
+    }
+    window.addEventListener('resize', schedule);
+    reportHeight();
+    const initTimer = window.setTimeout(reportHeight, 260);
+
+    return () => {
+      window.clearTimeout(initTimer);
+      if (raf) cancelAnimationFrame(raf);
+      ro?.disconnect();
+      window.removeEventListener('message', onMessage);
+      window.removeEventListener('resize', schedule);
+      delete document.documentElement.dataset.ssgEmbedded;
+    };
+  }, [embedded]);
 
   const [dataModalOpen, setDataModalOpen] = useState(false);
   const [createStockModal, setCreateStockModal] = useState<{ open: boolean; prefill?: string }>({
@@ -159,6 +237,7 @@ export function StockSimGame({
     handledPendingEventIdRef.current = pendingEvent.id;
     wasAutoPlayingBeforeEventRef.current = isAutoPlayingRef.current;
     setIsAutoPlaying(false);
+    setToastCollapsed(false);
     setEventCountdownMs(EVENT_AUTO_CONTINUE_MS);
   }, [pendingEvent, session.mode, session.status]);
 
@@ -482,7 +561,10 @@ export function StockSimGame({
   const showExitButton = Boolean(onExit) || (embedded && bridge.allowedOrigins.length > 0);
 
   return (
-    <div className={`ssg-root min-h-[100dvh] w-full ${embedded ? 'p-2 sm:p-3' : 'px-3 py-3.5 sm:px-5 sm:py-5'} ${className}`}>
+    <div
+      ref={contentMeasureRef}
+      className={`ssg-root w-full ${embedded ? 'p-2 sm:p-3' : 'min-h-[100dvh] px-3 py-3.5 sm:px-5 sm:py-5'} ${className}`}
+    >
       <div className="relative mx-auto flex w-full max-w-[1440px] flex-col gap-3.5">
         <TopHeader
           session={session}
@@ -516,32 +598,47 @@ export function StockSimGame({
           <RevealFeedbackBanner feedback={session.lastFeedback} currency={session.currency} />
         )}
 
-        {/* 窄屏分区标签切换 */}
-        <div className="grid grid-cols-3 gap-1 rounded-2xl border border-black/[0.06] bg-white/95 p-1 shadow-xs xl:hidden" role="tablist" aria-label="手机端视图切换">
-          {[
-            { id: 'chart' as const, label: '行情看图', icon: CandlestickChart },
-            { id: 'order' as const, label: '买卖下单', icon: ShoppingCart },
-            { id: 'activity' as const, label: `持仓(${snapshot.positions.length + session.pendingOrders.length})`, icon: ListChecks },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const active = narrowTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setNarrowTab(tab.id)}
-                className={`ssg-btn inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1 rounded-xl text-[12px] font-semibold ${
-                  active ? 'bg-[#0071e3] text-white' : 'text-[#5f6368]'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        {/* 窄屏分区标签切换（弹簧滑动胶囊） */}
+        <SimSegmented<NarrowTab>
+          layoutId="ssg-narrow-tab"
+          ariaLabel="手机端视图切换"
+          role="tablist"
+          tone="teal"
+          fullWidth
+          size="md"
+          value={narrowTab}
+          onChange={setNarrowTab}
+          className="xl:hidden"
+          options={[
+            {
+              id: 'chart',
+              label: (
+                <>
+                  <CandlestickChart className="h-3.5 w-3.5" />
+                  <span>行情看图</span>
+                </>
+              ),
+            },
+            {
+              id: 'order',
+              label: (
+                <>
+                  <ShoppingCart className="h-3.5 w-3.5" />
+                  <span>买卖下单</span>
+                </>
+              ),
+            },
+            {
+              id: 'activity',
+              label: (
+                <>
+                  <ListChecks className="h-3.5 w-3.5" />
+                  <span>持仓({snapshot.positions.length + session.pendingOrders.length})</span>
+                </>
+              ),
+            },
+          ]}
+        />
 
         {/* 桌面三栏布局 / 窄屏单列切换 */}
         <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-[248px_minmax(0,1fr)_326px]">
@@ -634,13 +731,29 @@ export function StockSimGame({
             onOpenEventToast={(eventId) => dispatch({ type: 'OPEN_EVENT_TOAST', eventId })}
           />
         </div>
-        {/* 右上角模拟事件通知卡（桌面锚定于工作台右上角，不遮挡 K 线与下单面板） */}
+        {/* 屏幕右上角固定跟随的突发新闻通知卡（电脑/手机竖屏/横屏及 iframe 嵌入均随滚动跟随） */}
         {session.mode === 'infinite' && (
           <SimEventToast
             event={activeToastEvent}
+            pendingEvent={pendingEvent}
             stocks={session.stocks}
             countdownMs={eventCountdownMs}
             countdownTotalMs={EVENT_AUTO_CONTINUE_MS}
+            collapsed={toastCollapsed}
+            onToggleCollapsed={() => setToastCollapsed((v) => !v)}
+            onExpandEvent={(eventId) => {
+              setToastCollapsed(false);
+              dispatch({ type: 'OPEN_EVENT_TOAST', eventId });
+            }}
+            embeddedTopOffset={isInIframeState ? (embedViewport?.topOffset ?? 0) : null}
+            embeddedViewportHeight={
+              isInIframeState ? (embedViewport?.viewportHeight ?? 760) : null
+            }
+            onGoToOrder={() => {
+              setIsAutoPlaying(false);
+              cancelEventCountdown();
+              setNarrowTab('order');
+            }}
             onCancelCountdown={cancelEventCountdown}
             onClose={(eventId) => {
               cancelEventCountdown();

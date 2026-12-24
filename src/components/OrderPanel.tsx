@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Minus, Plus, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { SimSelect } from './ui/SimSelect';
+import { SimSegmented } from './ui/SimSegmented';
+import { SimBeamField } from './ui/SimBeamField';
 import {
   calculateGameRuleFee,
   computeSharesFromAmount,
@@ -205,65 +208,61 @@ export function OrderPanel({ session, stock, signal, onPlaceOrder }: OrderPanelP
         </div>
       </div>
 
-      {/* 方向切换 */}
-      <div className="grid grid-cols-2 gap-1 rounded-2xl bg-black/[0.05] p-1" role="group" aria-label="买卖方向">
-        <button
-          type="button"
-          onClick={() => setSide('buy')}
-          className={`ssg-btn min-h-[38px] cursor-pointer rounded-xl text-[13px] font-semibold ${
-            side === 'buy' ? 'bg-[#d9264e] text-white shadow-xs' : 'text-[#5f6368]'
-          }`}
-        >
-          买入
-        </button>
-        <button
-          type="button"
-          onClick={() => setSide('sell')}
-          className={`ssg-btn min-h-[38px] cursor-pointer rounded-xl text-[13px] font-semibold ${
-            side === 'sell' ? 'bg-[#04875e] text-white shadow-xs' : 'text-[#5f6368]'
-          }`}
-        >
-          卖出
-        </button>
-      </div>
+      {/* 方向切换（弹簧滑动胶囊，买入红 / 卖出绿） */}
+      <SimSegmented<TradeSide>
+        layoutId="ssg-order-side"
+        ariaLabel="买卖方向"
+        fullWidth
+        size="md"
+        value={side}
+        onChange={setSide}
+        options={[
+          { id: 'buy', label: '买入', activeClassName: 'bg-[#d9264e] shadow-xs' },
+          { id: 'sell', label: '卖出', activeClassName: 'bg-[#04875e] shadow-xs' },
+        ]}
+      />
 
       <form onSubmit={handleSubmit} className="mt-3 space-y-3">
         {/* 委托类型 */}
         <div>
-          <label htmlFor="ssg-order-type" className="mb-1 block text-[11.5px] font-medium text-[#5f6368]">
+          <label htmlFor="ssg-order-type" className="mb-1 block text-[11.5px] font-medium text-[#585b68]">
             委托类型
           </label>
-          <select
+          <SimSelect
             id="ssg-order-type"
+            ariaLabel="委托类型"
             value={orderType}
-            onChange={(e) => setOrderType(e.target.value as OrderType)}
-            className="min-h-[38px] w-full rounded-xl border border-black/[0.11] bg-white px-3 text-[12.5px] text-[#1d1d1f]"
-          >
-            <option value="market">市价单 · 按当前模拟价格成交</option>
-            <option value="limit">限价单 · 后续 K 线触价全额成交</option>
-          </select>
+            onValueChange={(v) => setOrderType(v as OrderType)}
+            options={[
+              { value: 'market', label: '市价单 · 按当前模拟价格成交' },
+              { value: 'limit', label: '限价单 · 后续 K 线触价全额成交' },
+            ]}
+          />
         </div>
 
         {orderType === 'limit' && (
           <div>
             <div className="mb-1 flex items-center justify-between text-[11.5px]">
-              <label htmlFor="ssg-limit-price" className="font-medium text-[#5f6368]">
+              <label htmlFor="ssg-limit-price" className="font-medium text-[#585b68]">
                 委托价格（{session.currency}）
               </label>
-              <span className="ssg-num text-[#7b8088]">
+              <span className="ssg-num text-[#626572]">
                 当前 {sym}{formatPrice(currentPrice, stock.precision)}
               </span>
             </div>
-            <input
-              id="ssg-limit-price"
-              type="number"
-              step="0.01"
-              min="0.01"
-              value={limitPriceInput}
-              onChange={(e) => setLimitPriceInput(e.target.value)}
-              className="ssg-num min-h-[38px] w-full rounded-xl border border-black/[0.11] bg-white px-3 text-[13.5px] font-semibold text-[#1d1d1f]"
-            />
-            <p className="mt-1 text-[10.5px] text-[#7b8088]">
+            <SimBeamField radiusClass="rounded-xl">
+              <input
+                id="ssg-limit-price"
+                type="number"
+                step="0.01"
+                min="0.01"
+                value={limitPriceInput}
+                onChange={(e) => setLimitPriceInput(e.target.value)}
+                onWheel={(e) => e.currentTarget.blur()}
+                className="ssg-num min-h-[38px] w-full rounded-xl border border-black/[0.11] bg-white px-3 text-[13.5px] font-semibold text-[#1d1e26] focus:border-[#0071e3] focus:outline-none"
+              />
+            </SimBeamField>
+            <p className="mt-1 text-[10.5px] text-[#626572]">
               {isImmediateLimit
                 ? '已满足即时成交条件，提交后将按当前价格成交。'
                 : side === 'buy'
@@ -276,29 +275,19 @@ export function OrderPanel({ session, stock, signal, onPlaceOrder }: OrderPanelP
         {/* 按股数 / 按金额 */}
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <span className="text-[11.5px] font-medium text-[#5f6368]">
+            <span className="text-[11.5px] font-medium text-[#585b68]">
               {inputMode === 'shares' ? '委托数量（整股）' : `委托金额（${session.currency}）`}
             </span>
-            <div className="inline-flex rounded-full bg-black/[0.05] p-0.5 text-[10.5px]">
-              <button
-                type="button"
-                onClick={() => setInputMode('shares')}
-                className={`cursor-pointer rounded-full px-2 py-0.5 font-medium ${
-                  inputMode === 'shares' ? 'bg-white text-[#1d1d1f] shadow-xs' : 'text-[#5f6368]'
-                }`}
-              >
-                按股数
-              </button>
-              <button
-                type="button"
-                onClick={() => setInputMode('amount')}
-                className={`cursor-pointer rounded-full px-2 py-0.5 font-medium ${
-                  inputMode === 'amount' ? 'bg-white text-[#1d1d1f] shadow-xs' : 'text-[#5f6368]'
-                }`}
-              >
-                按金额
-              </button>
-            </div>
+            <SimSegmented<'shares' | 'amount'>
+              layoutId="ssg-order-input-mode"
+              ariaLabel="下单输入方式"
+              value={inputMode}
+              onChange={setInputMode}
+              options={[
+                { id: 'shares', label: '按股数' },
+                { id: 'amount', label: '按金额' },
+              ]}
+            />
           </div>
 
           {inputMode === 'shares' ? (
@@ -309,41 +298,47 @@ export function OrderPanel({ session, stock, signal, onPlaceOrder }: OrderPanelP
                   setSharesInput(String(Math.max(0, Math.floor(Number(sharesInput) || 0) - 100)))
                 }
                 aria-label="减少 100 股"
-                className="ssg-btn inline-flex h-[40px] w-[40px] shrink-0 cursor-pointer items-center justify-center rounded-xl border border-black/[0.1] bg-white text-[#1d1d1f] hover:bg-[#f5f6fa]"
+                className="ssg-btn inline-flex h-[40px] w-[40px] shrink-0 cursor-pointer items-center justify-center rounded-xl border border-black/[0.1] bg-white text-[#1d1e26] hover:bg-[#f5f5f2]"
               >
                 <Minus className="h-4 w-4" />
               </button>
-              <input
-                type="number"
-                step="1"
-                min="0"
-                value={sharesInput}
-                onChange={(e) => setSharesInput(e.target.value)}
-                aria-label="下单整股数"
-                className="ssg-num min-h-[40px] flex-1 rounded-xl border border-black/[0.11] bg-white px-2 text-center text-[15px] font-semibold text-[#1d1d1f]"
-              />
+              <SimBeamField radiusClass="rounded-xl" className="flex-1">
+                <input
+                  type="number"
+                  step="1"
+                  min="0"
+                  value={sharesInput}
+                  onChange={(e) => setSharesInput(e.target.value)}
+                  onWheel={(e) => e.currentTarget.blur()}
+                  aria-label="下单整股数"
+                  className="ssg-num min-h-[40px] w-full rounded-xl border border-black/[0.11] bg-white px-2 text-center text-[15px] font-semibold text-[#1d1e26] focus:border-[#0071e3] focus:outline-none"
+                />
+              </SimBeamField>
               <button
                 type="button"
                 onClick={() =>
                   setSharesInput(String(Math.max(0, Math.floor(Number(sharesInput) || 0) + 100)))
                 }
                 aria-label="增加 100 股"
-                className="ssg-btn inline-flex h-[40px] w-[40px] shrink-0 cursor-pointer items-center justify-center rounded-xl border border-black/[0.1] bg-white text-[#1d1d1f] hover:bg-[#f5f6fa]"
+                className="ssg-btn inline-flex h-[40px] w-[40px] shrink-0 cursor-pointer items-center justify-center rounded-xl border border-black/[0.1] bg-white text-[#1d1e26] hover:bg-[#f5f5f2]"
               >
                 <Plus className="h-4 w-4" />
               </button>
             </div>
           ) : (
             <div>
+            <SimBeamField radiusClass="rounded-xl">
               <input
                 type="number"
                 step="100"
                 min="0"
                 value={amountInput}
                 onChange={(e) => setAmountInput(e.target.value)}
+                onWheel={(e) => e.currentTarget.blur()}
                 aria-label="下单金额"
-                className="ssg-num min-h-[40px] w-full rounded-xl border border-black/[0.11] bg-white px-3 text-[15px] font-semibold text-[#1d1d1f]"
+                className="ssg-num min-h-[40px] w-full rounded-xl border border-black/[0.11] bg-white px-3 text-[15px] font-semibold text-[#1d1e26] focus:border-[#0071e3] focus:outline-none"
               />
+            </SimBeamField>
               <p className="ssg-num mt-1 text-[11px] text-[#5f6368]">
                 自动换算为 <strong>{validIntShares.toLocaleString('zh-CN')}</strong> 股整股
               </p>

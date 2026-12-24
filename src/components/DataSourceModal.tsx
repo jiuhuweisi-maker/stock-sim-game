@@ -6,6 +6,7 @@ import {
   parseHistoricalCsv,
 } from '../data/csvImport';
 import type { CurrencyCode, HistoricalStockSeries } from '../engine/types';
+import { SimSelect } from './ui/SimSelect';
 
 interface DataSourceModalProps {
   apiBaseUrl: string;
@@ -202,16 +203,17 @@ export function DataSourceModal({
                 <label htmlFor="csv-currency" className="mb-1 block font-medium text-[#334155]">
                   报价币种
                 </label>
-                <select
+                <SimSelect
                   id="csv-currency"
+                  ariaLabel="报价币种"
                   value={currency}
-                  onChange={(e) => setCurrency(e.target.value)}
-                  className="min-h-[38px] w-full rounded-xl border border-black/[0.12] bg-white px-3"
-                >
-                  <option value="CNY">CNY（人民币）</option>
-                  <option value="USD">USD（美元）</option>
-                  <option value="HKD">HKD（港币）</option>
-                </select>
+                  onValueChange={setCurrency}
+                  options={[
+                    { value: 'CNY', label: 'CNY（人民币）' },
+                    { value: 'USD', label: 'USD（美元）' },
+                    { value: 'HKD', label: 'HKD（港币）' },
+                  ]}
+                />
               </div>
             </div>
 

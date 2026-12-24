@@ -1,5 +1,6 @@
 import { AlertCircle, Trophy } from 'lucide-react';
 import { formatMoney, type AccountSnapshot, type MilestoneConfig } from '../engine/types';
+import { SimSelect } from './ui/SimSelect';
 
 interface AccountBannerProps {
   snapshot: AccountSnapshot;
@@ -57,16 +58,17 @@ export function AccountBanner({
                 </label>
                 {milestone.enabled && (
                   <>
-                    <select
-                      value={milestone.targetReturnPct}
-                      onChange={(e) => onUpdateMilestone(true, Number(e.target.value))}
-                      aria-label="可选目标回报率"
-                      className="ssg-num rounded-full border border-black/[0.1] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#1d1d1f]"
-                    >
-                      {[5, 10, 15, 25, 50, 100].map((v) => (
-                        <option key={v} value={v}>+{v}%</option>
-                      ))}
-                    </select>
+                    <SimSelect
+                      size="sm"
+                      ariaLabel="可选目标回报率"
+                      value={String(milestone.targetReturnPct)}
+                      onValueChange={(v) => onUpdateMilestone(true, Number(v))}
+                      options={[5, 10, 15, 25, 50, 100].map((v) => ({
+                        value: String(v),
+                        label: `+${v}%`,
+                      }))}
+                      className="ssg-num"
+                    />
                     {milestone.achievedDayIndex !== undefined && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900">
                         <Trophy className="h-3 w-3 text-amber-600" />

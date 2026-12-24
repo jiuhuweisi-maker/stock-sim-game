@@ -98,7 +98,7 @@ export function drawCandlestickChart(
   };
 
   // Y 轴网格与刻度
-  ctx.font = '11px "SF Pro Text", "Segoe UI", "Microsoft YaHei", sans-serif';
+  ctx.font = '11px "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#8fa6b8';
@@ -135,7 +135,7 @@ export function drawCandlestickChart(
     seg(left, cy, right, cy, 'rgba(56, 189, 248, 0.78)', 1.2);
     ctx.restore();
     const label = `成本 ${formatPrice(avgCost, precision)}`;
-    ctx.font = '10px "SF Pro Text", "Microsoft YaHei", sans-serif';
+    ctx.font = '10px "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
     const tw = ctx.measureText(label).width + 10;
     const tx = right - tw - 2;
     const ty = Math.max(top + 2, Math.min(bottom - 18, cy - 17));
@@ -149,7 +149,7 @@ export function drawCandlestickChart(
     ctx.textAlign = 'left';
     ctx.fillStyle = '#7dd3fc';
     ctx.fillText(label, tx + 5, ty + 8);
-    ctx.font = '11px "SF Pro Text", "Segoe UI", "Microsoft YaHei", sans-serif';
+    ctx.font = '11px "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
   }
 
   // K 线蜡烛图 或 收盘价折线面积图
@@ -247,7 +247,7 @@ export function drawCandlestickChart(
     else cur.sell = true;
     marks.set(idx, cur);
   }
-  ctx.font = 'bold 9px "SF Pro Text", "Segoe UI", sans-serif';
+  ctx.font = 'bold 9px "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   for (const [idx, m] of marks.entries()) {
@@ -273,7 +273,7 @@ export function drawCandlestickChart(
   }
 
   // X 轴日期刻度
-  ctx.font = '10.5px "SF Pro Text", "Segoe UI", "Microsoft YaHei", sans-serif';
+  ctx.font = '10.5px "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.fillStyle = '#8fa6b8';
   const tickCount = Math.min(Math.max(2, Math.floor(span / 108)), count);
   for (let i = 0; i < tickCount; i += 1) {
@@ -284,19 +284,65 @@ export function drawCandlestickChart(
     ctx.fillText(label, left + frac * span, height - 12);
   }
 
-  // 十字准线
+  // 十字准线与 Y/X 轴实时胶囊
   if (hoverIndex !== null && hoverIndex >= 0 && hoverIndex < count) {
+    const targetBar = bars[hoverIndex];
     const hx = xAt(hoverIndex);
-    const hy = yAt(bars[hoverIndex].close);
+    const hy = yAt(targetBar.close);
     ctx.save();
     ctx.setLineDash([4, 4]);
-    seg(hx, top, hx, showVolume ? volumeBottom : bottom, 'rgba(226, 232, 240, 0.52)', 1);
-    seg(left, hy, right, hy, 'rgba(226, 232, 240, 0.34)', 1);
+    seg(hx, top, hx, showVolume ? volumeBottom : bottom, 'rgba(226, 232, 240, 0.54)', 1);
+    seg(left, hy, right, hy, 'rgba(226, 232, 240, 0.36)', 1);
     ctx.restore();
+
+    // 交点高光圆点
+    ctx.fillStyle = '#0d171f';
+    ctx.beginPath();
+    ctx.arc(hx, hy, 5.2, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(hx, hy, 3.4, 0, Math.PI * 2);
+    ctx.arc(hx, hy, 3.2, 0, Math.PI * 2);
     ctx.fill();
+
+    // Y 轴价格胶囊
+    const priceText = formatPrice(targetBar.close, precision);
+    ctx.font = '600 10.5px "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+    const pPadX = 6;
+    const pW = Math.min(left - 4, ctx.measureText(priceText).width + pPadX * 2);
+    const pH = 18;
+    const pX = Math.max(2, left - pW - 2);
+    const pY = Math.max(top, Math.min(bottom - pH, hy - pH / 2));
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(pX, pY, pW, pH, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#f8fafc';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(priceText, pX + pW / 2, pY + pH / 2 + 0.5);
+
+    // X 轴日期胶囊
+    const dateText = targetBar.date;
+    const dPadX = 7;
+    const dW = ctx.measureText(dateText).width + dPadX * 2;
+    const dH = 18;
+    const dX = Math.max(left, Math.min(right - dW, hx - dW / 2));
+    const dY = height - dH - 3;
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(dX, dY, dW, dH, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#f8fafc';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(dateText, dX + dW / 2, dY + dH / 2 + 0.5);
   }
 }
 
@@ -331,7 +377,7 @@ export function drawEquityLineChart(
     points.length <= 1 ? left + span / 2 : left + (idx / (points.length - 1)) * span;
   const yAt = (v: number) => bottom - ((v - minVal) / (maxVal - minVal || 1)) * (bottom - top);
 
-  ctx.font = '10.5px "SF Pro Text", "Segoe UI", sans-serif';
+  ctx.font = '10.5px "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   for (let i = 0; i <= 4; i += 1) {

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Plus, Search, Upload, AlertTriangle } from 'lucide-react';
+import { SimBeamField } from './ui/SimBeamField';
 import { getCurrentPriceAt, getDayChangePctAt } from '../engine/account';
 import {
   currencySymbol,
@@ -126,18 +127,20 @@ export function WatchlistPanel({
       {/* 名称 / 代码搜索框 */}
       <form onSubmit={handleApiSearch} className="relative flex items-center gap-1.5">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#7b8088]" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              if (!e.target.value.trim()) setSearchResult(null);
-            }}
-            placeholder={isInfinite ? '筛选名称 / 代码 / 行业' : '搜索名称或代码'}
-            aria-label="搜索股票名称或代码"
-            className="min-h-[36px] w-full rounded-xl border border-black/[0.1] bg-[#f8f9fc] pr-2.5 pl-8 text-[12.5px] text-[#1d1d1f] focus:border-[#0071e3] focus:bg-white focus:outline-none"
-          />
+          <SimBeamField radiusClass="rounded-xl">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 z-10 h-3.5 w-3.5 -translate-y-1/2 text-[#7b8088]" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                if (!e.target.value.trim()) setSearchResult(null);
+              }}
+              placeholder={isInfinite ? '筛选名称 / 代码 / 行业' : '搜索名称或代码'}
+              aria-label="搜索股票名称或代码"
+              className="min-h-[36px] w-full rounded-xl border border-black/[0.1] bg-[#f8f9fc] pr-2.5 pl-8 text-[12.5px] text-[#1d1d1f] focus:border-[#0071e3] focus:bg-white focus:outline-none"
+            />
+          </SimBeamField>
         </div>
         {!isInfinite && apiConfigured && (
           <button

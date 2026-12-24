@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { X, AlertTriangle } from 'lucide-react';
 import { INFINITE_SECTORS } from '../engine/infiniteEngine';
 import { SIM_THEME_WARNING_TEXT } from '../engine/types';
+import { SimSelect } from './ui/SimSelect';
 
 interface CreateStockModalProps {
   prefillName?: string;
@@ -115,6 +116,7 @@ export function CreateStockModal({
                 min="1"
                 value={initialPrice}
                 onChange={(e) => setInitialPrice(e.target.value)}
+                onWheel={(e) => e.currentTarget.blur()}
                 className="ssg-num min-h-[38px] w-full rounded-xl border border-black/[0.12] px-3"
               />
             </div>
@@ -124,31 +126,29 @@ export function CreateStockModal({
               <label htmlFor="cs-sector" className="mb-1 block font-medium text-[#334155]">
                 所属行业
               </label>
-              <select
+              <SimSelect
                 id="cs-sector"
+                ariaLabel="所属行业"
                 value={sector}
-                onChange={(e) => setSector(e.target.value)}
-                className="min-h-[38px] w-full rounded-xl border border-black/[0.12] bg-white px-3"
-              >
-                {INFINITE_SECTORS.map((s) => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </select>
+                onValueChange={setSector}
+                options={INFINITE_SECTORS.map((s) => ({ value: s, label: s }))}
+              />
             </div>
             <div>
               <label htmlFor="cs-vol" className="mb-1 block font-medium text-[#334155]">
                 波动风格
               </label>
-              <select
+              <SimSelect
                 id="cs-vol"
+                ariaLabel="波动风格"
                 value={volatilityLevel}
-                onChange={(e) => setVolatilityLevel(e.target.value as 'low' | 'medium' | 'high')}
-                className="min-h-[38px] w-full rounded-xl border border-black/[0.12] bg-white px-3"
-              >
-                <option value="low">稳健（低波动）</option>
-                <option value="medium">均衡（中波动）</option>
-                <option value="high">活跃（高波动）</option>
-              </select>
+                onValueChange={(v) => setVolatilityLevel(v as 'low' | 'medium' | 'high')}
+                options={[
+                  { value: 'low', label: '稳健（低波动）' },
+                  { value: 'medium', label: '均衡（中波动）' },
+                  { value: 'high', label: '活跃（高波动）' },
+                ]}
+              />
             </div>
           </div>
 
